@@ -1,9 +1,9 @@
 ---
 const links = [
-  { href: '#valores', label: 'Valores' },
-  { href: '#industrias', label: 'Industrias' },
-  { href: '#historia', label: 'Historia' },
-  { href: '#contacto', label: 'Contacto' },
+  { href: '/valores', label: 'Valores' },
+  { href: '/industrias', label: 'Industrias' },
+  { href: '/historia', label: 'Historia' },
+  { href: '/contacto', label: 'Contacto' },
 ];
 ---
 <header class="sticky top-0 z-50 bg-white/80 backdrop-blur border-b border-slate-200">
@@ -14,7 +14,7 @@ const links = [
     </a>
     <nav class="hidden md:flex items-center gap-6 text-sm">
       {links.map(l => <a class="hover:text-brand-700" href={l.href}>{l.label}</a>)}
-      <a href="#contacto" class="rounded-xl bg-brand-600 text-white px-4 py-2 hover:bg-brand-700 transition">
+      <a href="/contacto" class="rounded-xl bg-brand-600 text-white px-4 py-2 hover:bg-brand-700 transition">
         Contáctanos
       </a>
     </nav>
