@@ -1,0 +1,82 @@
+---
+const codeFromUrl =
+  Astro.url.searchParams.get('code') || Astro.url.searchParams.get('qr') || '';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Validación de QR</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root { color-scheme: light dark; }
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu; margin: 2rem; }
+      .ok { padding:.75rem 1rem; border:1px solid #2b7a0b; border-radius:.5rem; }
+      .error { padding:.75rem 1rem; border:1px solid #b00020; border-radius:.5rem; }
+      .muted { opacity:.7; }
+      .small { font-size:.9rem; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+      a.btn { display:inline-block; padding:.5rem .9rem; border:1px solid currentColor; border-radius:.5rem; text-decoration:none; margin-top:.75rem }
+    </style>
+  </head>
+  <body>
+    <h1>Validación de QR</h1>
+
+    <div id="status" class="muted small">
+      <span class="mono">code</span> en URL: <strong id="code-text"></strong>
+    </div>
+
+    <div id="result" style="margin-top: 1rem;">Validando…</div>
+
+    <p><a href="/" class="btn">Volver al inicio</a></p>
+
+    <script type="module">
+      (async () => {
+        const params = new URLSearchParams(location.search);
+        const code = params.get('code') || params.get('qr') || '';
+
+        const codeEl = document.getElementById('code-text');
+        if (codeEl) codeEl.textContent = code || '(vacío)';
+
+        const resultEl = document.getElementById('result');
+        if (!resultEl) return; // Guard: evita warnings/errores de TS
+
+        const tokenKey = 'inbolsa_access_token';
+
+        if (!code) {
+          resultEl.innerHTML = '<div class="error">Falta el parámetro <code>code</code> o <code>qr</code> en la URL.</div>';
+          return;
+        }
+
+        try {
+          // En DEV: gracias al proxy de Vite, esto llega al backend (8088)
+          const res = await fetch('/api/qr/validate?code=' + encodeURIComponent(code), {
+            credentials: 'include'
+          });
+          const data = await res.json();
+
+          if (data && data.valid && data.accessToken) {
+            try { localStorage.setItem(tokenKey, data.accessToken); } catch {}
+            resultEl.innerHTML = `
+              <div class="ok">
+                ✅ QR válido. Acceso concedido.
+                <div class="small muted">TTL: ${Number(data.ttlSeconds) || 0}s</div>
+              </div>
+            `;
+          } else {
+            const reason = data && (data.reason || data.error) ? (data.reason || data.error) : 'desconocido';
+            resultEl.innerHTML = `
+              <div class="error">
+                ❌ QR inválido: <span class="mono">${String(reason)}</span>
+              </div>
+            `;
+          }
+        } catch (err) {
+          console.error(err);
+          resultEl.innerHTML = `<div class="error">Error de red o servidor al validar.</div>`;
+        }
+      })();
+    </script>
+  </body>
+</html>

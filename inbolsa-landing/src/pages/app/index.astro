@@ -30,11 +30,11 @@ import AppLayout from '../../layouts/AppLayout.astro';
         </div>
 
         <div class="mt-6 grid sm:grid-cols-2 gap-3">
-          <button disabled
+          <button id="btnGenerate" disabled
             class="rounded-xl px-6 py-3 border border-slate-200 text-slate-400 cursor-not-allowed">
             Generar QR (requiere login)
           </button>
-          <button disabled
+          <button id="btnPanel" disabled
             class="rounded-xl px-6 py-3 border border-slate-200 text-slate-400 cursor-not-allowed">
             Panel (requiere login)
           </button>
@@ -46,4 +46,26 @@ import AppLayout from '../../layouts/AppLayout.astro';
       </div>
     </div>
   </section>
+
+  <script type="module">
+    // Si hay sesión, habilitamos botones y redirigen
+    try {
+      const r = await fetch('/api/auth/me', { credentials: 'include' });
+      const d = await r.json();
+      if (d?.authenticated) {
+        const gen = document.getElementById('btnGenerate');
+        const pan = document.getElementById('btnPanel');
+        if (gen) {
+          gen.disabled = false;
+          gen.classList.remove('text-slate-400','cursor-not-allowed');
+          gen.addEventListener('click', () => location.href = '/app/panel#gen');
+        }
+        if (pan) {
+          pan.disabled = false;
+          pan.classList.remove('text-slate-400','cursor-not-allowed');
+          pan.addEventListener('click', () => location.href = '/app/panel');
+        }
+      }
+    } catch {}
+  </script>
 </AppLayout>

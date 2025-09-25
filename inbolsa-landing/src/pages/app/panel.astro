@@ -1,0 +1,215 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+---
+
+<AppLayout title="Inbolsa · App · Panel">
+  <section class="min-h-dvh px-4 py-10">
+    <div class="mx-auto max-w-5xl">
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-semibold">Panel</h1>
+          <p class="text-slate-600 text-sm">Genera QRs y visualiza tu historial.</p>
+        </div>
+        <button id="logoutBtn" class="rounded-xl border px-4 py-2 hover:bg-slate-50">Cerrar sesión</button>
+      </div>
+
+      <!-- Generar QR -->
+      <div id="gen" class="mt-6 rounded-2xl border bg-white p-6 shadow-sm">
+        <h2 class="font-semibold">Generar QR</h2>
+        <p class="text-sm text-slate-600">Introduce el texto/URL y (opcional) una etiqueta.</p>
+
+        <div class="mt-4 grid gap-3 md:grid-cols-3">
+          <input id="qrText" placeholder="Texto o URL" class="rounded-xl border px-4 py-3 outline-none focus:ring-2 focus:ring-brand-300" />
+          <input id="qrLabel" placeholder="Etiqueta (opcional)" class="rounded-xl border px-4 py-3 outline-none focus:ring-2 focus:ring-brand-300" />
+          <button id="genBtn" class="rounded-xl bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700 transition">
+            Generar QR
+          </button>
+        </div>
+        <div id="genMsg" class="mt-2 text-sm text-slate-600"></div>
+      </div>
+
+      <!-- Lista -->
+      <div class="mt-6 rounded-2xl border bg-white p-6 shadow-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="font-semibold">Mis QRs</h2>
+          <div class="text-sm text-slate-600"><span id="listInfo"></span></div>
+        </div>
+        <div id="list" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3"></div>
+        <div class="mt-4 flex items-center gap-2">
+          <button id="prevBtn" class="rounded-xl border px-3 py-2 disabled:opacity-50">Anterior</button>
+          <button id="nextBtn" class="rounded-xl border px-3 py-2 disabled:opacity-50">Siguiente</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script type="module">
+    // Helpers DOM (JS puro)
+    function getInputValue(id) {
+      const el = document.getElementById(id);
+      return el && 'value' in el ? String(el.value).trim() : '';
+    }
+    function setDisabled(id, cond) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (cond) el.setAttribute('disabled',''); else el.removeAttribute('disabled');
+    }
+
+    async function requireAuth() {
+      try {
+        const r = await fetch('/api/auth/me', { credentials:'include' });
+        const d = await r.json().catch(()=> ({}));
+        if (!d || !d.authenticated) {
+          location.href = '/app/login?next=' + encodeURIComponent('/app/panel');
+          return false;
+        }
+        return true;
+      } catch {
+        location.href = '/app/login?next=' + encodeURIComponent('/app/panel');
+        return false;
+      }
+    }
+
+    async function main() {
+      if (!(await requireAuth())) return;
+
+      // Logout
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', async () => {
+          try { await fetch('/api/auth/logout', { method:'POST', credentials:'include' }); } catch {}
+          location.href = '/app/login';
+        });
+      }
+
+      // Crear QR (mapea a backend: type + payload)
+      const genBtn = document.getElementById('genBtn');
+      const genMsg = document.getElementById('genMsg');
+      if (genBtn) {
+        genBtn.addEventListener('click', async () => {
+          const text  = getInputValue('qrText');
+          const label = getInputValue('qrLabel');
+          if (!text) { if (genMsg) genMsg.textContent = 'Ingresa el texto/URL.'; return; }
+          if (genMsg) genMsg.textContent = 'Creando...';
+
+          try {
+            const res = await fetch('/api/qr', {
+              method:'POST',
+              headers:{ 'Content-Type':'application/json' },
+              credentials:'include',
+              body: JSON.stringify({
+                type: label || 'landing-access',
+                payload: text
+                // Si luego agregas campos: expiresAt, usageLimit
+              })
+            });
+            const data = await res.json().catch(()=> ({}));
+            if (!res.ok) { if (genMsg) genMsg.textContent = data?.error || 'Error'; return; }
+            if (genMsg) genMsg.textContent = 'QR generado';
+
+            const txtEl = document.getElementById('qrText');
+            const lblEl = document.getElementById('qrLabel');
+            if (txtEl && 'value' in txtEl) txtEl.value = '';
+            if (lblEl && 'value' in lblEl) lblEl.value = '';
+
+            await loadList(); // refresca
+          } catch (e) {
+            console.error(e);
+            if (genMsg) genMsg.textContent = 'No se pudo generar';
+          }
+        });
+      }
+
+      // Listado con paginado en cliente (la API devuelve los últimos 50)
+      let allItems = []; let page = 1; const size = 9;
+      const list = document.getElementById('list');
+      const info = document.getElementById('listInfo');
+
+      function renderPage() {
+        if (!list) return;
+        list.innerHTML = '';
+        const start = (page - 1) * size;
+        const slice = allItems.slice(start, start + size);
+
+        slice.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'rounded-xl border p-3 hover:shadow transition';
+
+          const badge = item.status === 'active'
+            ? '<span class="text-green-700 border border-green-200 px-2 py-0.5 rounded-full text-xs">active</span>'
+            : '<span class="text-red-700 border border-red-200 px-2 py-0.5 rounded-full text-xs">revoked</span>';
+
+          const validateUrl = '/qr?code=' + encodeURIComponent(item.code);
+
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-semibold">${item.type || 'QR'}</div>
+              ${badge}
+            </div>
+            <div class="mt-2 text-xs text-slate-500">code:</div>
+            <div class="mt-1 rounded border bg-slate-50 px-2 py-1 font-mono text-xs break-all">${item.code}</div>
+            <div class="mt-2 grid grid-cols-2 gap-2 text-xs text-slate-600">
+              <div>Usos: <strong>${item.usage_count}${item.usage_limit ? ' / ' + item.usage_limit : ''}</strong></div>
+              <div>Expira: <strong>${item.expires_at || '-'}</strong></div>
+            </div>
+            <div class="mt-3 flex items-center gap-2">
+              <a class="rounded-xl border px-3 py-1 hover:bg-slate-50" target="_blank" href="${validateUrl}">Validar</a>
+              ${item.status === 'active'
+                ? `<button class="rounded-xl border px-3 py-1 hover:bg-red-50" data-revoke="${item.code}">Revocar</button>`
+                : ''}
+            </div>
+          `;
+          list.appendChild(card);
+        });
+
+        if (info) info.textContent = 'Página ' + page + ' · Mostrando ' + slice.length + ' de ' + allItems.length;
+
+        setDisabled('prevBtn', page <= 1);
+        setDisabled('nextBtn', (page * size) >= allItems.length);
+      }
+
+      async function loadList() {
+        try {
+          const r = await fetch('/api/qr/list', { credentials:'include' });
+          const d = await r.json();
+          allItems = Array.isArray(d?.items) ? d.items : [];
+          page = 1;
+          renderPage();
+        } catch (e) {
+          console.error(e);
+          if (list) list.innerHTML = '<div class="text-slate-600">Error cargando.</div>';
+        }
+      }
+
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      if (prevBtn) prevBtn.addEventListener('click', () => { if (page > 1) { page--; renderPage(); } });
+      if (nextBtn) nextBtn.addEventListener('click', () => { if ((page * size) < allItems.length) { page++; renderPage(); } });
+
+      document.addEventListener('click', async (e) => {
+        const t = e.target;
+        if (!(t instanceof Element)) return;
+        const code = t.getAttribute('data-revoke');
+        if (!code) return;
+        e.preventDefault();
+        if (!confirm('¿Revocar este QR?\n' + code)) return;
+
+        try {
+          const r = await fetch('/api/qr/revoke', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type':'application/json' },
+            body: JSON.stringify({ code })
+          });
+          if (!r.ok) { alert('Error al revocar'); return; }
+          await loadList();
+        } catch { alert('Error al revocar'); }
+      });
+
+      // Carga inicial
+      await loadList();
+    }
+
+    main();
+  </script>
+</AppLayout>
