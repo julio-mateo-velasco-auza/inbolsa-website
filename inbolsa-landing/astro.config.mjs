@@ -1,7 +1,24 @@
 import { defineConfig } from 'astro/config';
 import tailwind from '@astrojs/tailwind';
 
+
 export default defineConfig({
-  integrations: [tailwind()],
-  output: 'static' // NO BORRAR POR O CAMBIAR POR NADA DEL MUNDO
+
+
+  server: {
+    host: true,     // equivale a 0.0.0.0
+    port: 4321,
+  },
+
+  
+  vite: {
+    server: {
+      proxy: {
+        '/api': { target: 'http://localhost:8088', changeOrigin: true }
+      }
+    }
+  }
+
+
+  
 });

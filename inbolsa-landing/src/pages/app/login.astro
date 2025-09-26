@@ -26,18 +26,17 @@ import AppLayout from '../../layouts/AppLayout.astro';
     </div>
   </section>
 
-  <script type="module">
+  <script is:inline>
     const form = document.getElementById('loginForm');
     const msg  = document.getElementById('loginMsg');
-    const params = new URLSearchParams(location.search);
-    const next = params.get('next') || '/app/panel';
+    const next = new URLSearchParams(location.search).get('next') || '/app/panel';
 
     form?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (msg) msg.textContent = 'Verificando...';
+      msg && (msg.textContent = 'Verificando...');
       const data = new FormData(form);
-      const email = String(data.get('email')||'').trim();
-      const password = String(data.get('password')||'');
+      const email = data.get('email');
+      const password = data.get('password');
 
       try {
         const res = await fetch('/api/auth/login', {
@@ -48,14 +47,14 @@ import AppLayout from '../../layouts/AppLayout.astro';
         });
         const json = await res.json().catch(() => ({}));
         if (!res.ok) {
-          if (msg) msg.textContent = json?.error || 'Error de autenticación';
+          msg && (msg.textContent = json.error || 'Error de autenticación');
           return;
         }
-        if (msg) msg.textContent = 'Acceso concedido, entrando...';
+        msg && (msg.textContent = 'Acceso concedido, entrando...');
         location.href = next;
       } catch (err) {
         console.error(err);
-        if (msg) msg.textContent = 'No se pudo conectar con el servidor';
+        msg && (msg.textContent = 'No se pudo conectar con el servidor');
       }
     });
   </script>

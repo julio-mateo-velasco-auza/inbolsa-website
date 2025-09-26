@@ -95,10 +95,26 @@ function route_qr_list() {
   require_admin();
 
   $pdo = db_conn();
-  $rows = $pdo->query("SELECT id, code, type, status, usage_count, usage_limit, expires_at, created_at
-                       FROM qr_codes ORDER BY id DESC LIMIT 50")->fetchAll();
+  // Incluir "payload" para que el front pueda leer "label"
+  $rows = $pdo->query("
+    SELECT
+      id,
+      code,
+      type,
+      payload,         -- <── ESTA ES LA CLAVE
+      status,
+      usage_count,
+      usage_limit,
+      expires_at,
+      created_at
+    FROM qr_codes
+    ORDER BY id DESC
+    LIMIT 50
+  ")->fetchAll();
+
   json_response(['items' => $rows]);
 }
+
 
 function route_qr_revoke() {
   cors_headers();
@@ -115,4 +131,34 @@ function route_qr_revoke() {
   if ($stmt->rowCount() === 0) json_response(['error' => 'No existe'], 404);
 
   json_response(['ok' => true]);
+}
+
+function route_access_payload() {
+  cors_headers();
+  preflight_if_options();
+
+  $auth = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+  $token = null;
+  if (preg_match('/Bearer\s+(.+)/i', $auth, $m)) $token = trim($m[1]);
+  if (!$token) $token = $_GET['accessToken'] ?? null;
+  if (!$token) json_response(['error' => 'Falta accessToken'], 400);
+
+  $tk = hmac_verify($token);
+  if (!$tk || empty($tk['code'])) json_response(['error' => 'Token inválido'], 401);
+
+  $pdo = db_conn();
+  $stmt = $pdo->prepare('SELECT code, status, expires_at, payload FROM qr_codes WHERE code = ? LIMIT 1');
+  $stmt->execute([$tk['code']]);
+  $qr = $stmt->fetch();
+  if (!$qr) json_response(['error' => 'No existe'], 404);
+  if ($qr['status'] !== 'active') json_response(['error' => 'Revocado'], 403);
+  if (!empty($qr['expires_at']) && strtotime($qr['expires_at']) < time()) json_response(['error' => 'Expirado'], 403);
+
+  $data = null;
+  if (!empty($qr['payload'])) {
+    $dec = json_decode($qr['payload'], true);
+    $data = (json_last_error() === JSON_ERROR_NONE) ? $dec : ['payload' => $qr['payload']];
+  }
+
+  json_response(['ok' => true, 'code' => $qr['code'], 'data' => $data]);
 }
