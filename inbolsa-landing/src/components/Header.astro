@@ -1,6 +1,5 @@
 ---
 type NavLink = { href: string; label: string };
-
 const links: NavLink[] = [
   { href: '/', label: 'Home' },
   { href: '/valores', label: 'Valores' },
@@ -8,30 +7,71 @@ const links: NavLink[] = [
   { href: '/historia', label: 'Historia' },
   { href: '/contacto', label: 'Contacto' },
 ];
-
-// Tipamos el parámetro para evitar "implicitly has an 'any' type"
-const isActive = (href: string): boolean => Astro.url.pathname === href;
+const isActive = (href: string) => Astro.url.pathname === href;
 ---
-<header class="sticky top-0 z-50 bg-white/80 backdrop-blur border-b border-slate-200">
-  <div class="mx-auto max-w-7xl px-4 py-3 flex items-center justify-between">
-    <a href="/" class="inline-flex items-center gap-2 font-semibold text-brand-700">
-      <span class="inline-block h-2 w-2 rounded-full bg-brand-600 shadow-[0_0_20px_2px_rgba(62,125,210,.6)]"></span>
-      Inbolsa
-    </a>
 
-    <nav class="hidden md:flex items-center gap-6 text-sm">
-      {links.map((l) => (
-        <a
-          href={l.href}
-          aria-current={isActive(l.href) ? 'page' : undefined}
-          class={`hover:text-brand-700 ${isActive(l.href) ? 'text-brand-700 font-medium' : ''}`}
-        >
-          {l.label}
-        </a>
-      ))}
-      <a href="/contacto" class="rounded-xl bg-brand-600 text-white px-4 py-2 hover:bg-brand-700 transition">
-        Contáctanos
+<style is:global>
+  /* Tamaños “compactos” por defecto */
+  :root{
+    --header-h: 68px;   /* alto del header */
+    --logo-h:   44px;   /* alto del logo   */
+  }
+  @media (min-width:768px){
+    :root{ --header-h: 72px; --logo-h: 48px; }
+  }
+
+  /* Cuando se hace scroll, encoge un poco más */
+  .site-header.is-scrolled{
+    --header-h: 60px;
+    --logo-h:   40px;
+    box-shadow: 0 2px 8px rgba(15,23,42,.06);
+  }
+
+  .site-logo{
+    height: var(--logo-h) !important;
+    width: auto;
+    display: block;
+    line-height: 0;
+  }
+
+  /* Si tu SVG tiene “aire” arriba o abajo, ajusta 1–3px */
+  .site-logo.nudge{ margin-top:-1px; }
+</style>
+
+<header id="siteHeader"
+  class="site-header sticky top-0 z-40 bg-white/80 backdrop-blur border-b border-slate-200/70 transition-all duration-200">
+  <div class="mx-auto max-w-6xl px-4">
+    <div class="h-[var(--header-h)] flex items-center justify-between">
+      <!-- Logo compacto -->
+      <a href="/" class="inline-flex items-center shrink-0 leading-none" aria-label="Inbolsa">
+        <img src="/logo.svg" alt="Inbolsa" class="site-logo nudge" loading="eager" decoding="sync" />
+        <span class="sr-only">Inbolsa</span>
       </a>
-    </nav>
+
+      <!-- Navegación compacta -->
+      <nav class="hidden md:flex items-center gap-5 text-[15px]">
+        {links.map((l) => (
+          <a
+            href={l.href}
+            aria-current={isActive(l.href) ? 'page' : undefined}
+            class={`hover:text-brand-700 transition-colors
+                     ${isActive(l.href) ? 'text-brand-700 font-medium' : 'text-slate-700'}`}
+          >
+            {l.label}
+          </a>
+        ))}
+        <a href="/contacto" class="rounded-xl bg-brand-600 text-white px-4 py-2 hover:bg-brand-700 transition">
+          Contáctanos
+        </a>
+      </nav>
+    </div>
   </div>
 </header>
+
+<script>
+  // Añade/quita la clase para encoger el header al hacer scroll
+  const h = document.getElementById('siteHeader');
+  const onScroll = () => h?.classList.toggle('is-scrolled', window.scrollY > 8);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+</script>

@@ -1,15 +1,21 @@
 ---
-const { title = 'Inbolsa — Calidad superior' } = Astro.props;
+const { title = 'Inbolsa · App' } = Astro.props;
 import '../styles/tailwind.css';
+import ChatWidget from '../components/ChatWidget.astro';
 ---
-<html lang="es" class="scroll-smooth">
+<html lang="es" class="h-full">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <meta name="description" content="Tejiendo calidad superior desde 1974. Excelencia operativa y soluciones en polipropileno para industrias exigentes." />
   </head>
-  <body class="min-h-dvh bg-white text-slate-800 antialiased selection:bg-brand-100 selection:text-brand-800">
-    <slot />
+
+  <body class="min-h-dvh bg-slate-50 text-slate-800 antialiased">
+    <main class="min-h-dvh">
+      <slot />
+    </main>
+
+    <!-- Chat flotante en todas las páginas que usen este layout -->
+    <ChatWidget />
   </body>
 </html>

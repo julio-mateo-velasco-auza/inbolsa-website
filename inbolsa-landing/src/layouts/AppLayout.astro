@@ -1,6 +1,7 @@
 ---
 const { title = 'Inbolsa · App' } = Astro.props;
 import '../styles/tailwind.css';
+import ChatWidget from '../components/ChatWidget.astro';
 ---
 <html lang="es" class="h-full">
   <head>
@@ -8,9 +9,13 @@ import '../styles/tailwind.css';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
   </head>
+
   <body class="min-h-dvh bg-slate-50 text-slate-800 antialiased">
     <main class="min-h-dvh">
       <slot />
     </main>
+
+    <!-- Chat flotante en todas las páginas que usen este layout -->
+    <ChatWidget />
   </body>
 </html>
