@@ -1,5 +1,6 @@
 ---
 type NavLink = { href: string; label: string };
+
 const links: NavLink[] = [
   { href: '/', label: 'Home' },
   { href: '/valores', label: 'Valores' },
@@ -7,71 +8,88 @@ const links: NavLink[] = [
   { href: '/historia', label: 'Historia' },
   { href: '/contacto', label: 'Contacto' },
 ];
+
+// Transparente solo en Home cuando lo pasas así: <Header transparent={true} />
+const { transparent = false } = Astro.props as { transparent?: boolean };
 const isActive = (href: string) => Astro.url.pathname === href;
 ---
 
-<style is:global>
-  /* Tamaños “compactos” por defecto */
-  :root{
-    --header-h: 68px;   /* alto del header */
-    --logo-h:   44px;   /* alto del logo   */
-  }
-  @media (min-width:768px){
-    :root{ --header-h: 72px; --logo-h: 48px; }
-  }
+<header
+  id="siteHeader"
+  class={`${transparent ? 'fixed' : 'sticky'} inset-x-0 top-0 z-50 border-b transition-all duration-300
+          ${transparent ? 'bg-transparent text-white border-transparent' : 'bg-white/85 text-slate-800 backdrop-blur-md border-slate-200 shadow-sm'}`}
+>
+  <div class="mx-auto max-w-7xl px-4 h-16 md:h-20 flex items-center justify-between">
+    <a href="/" class="inline-flex items-center gap-3" aria-label="Inbolsa">
+      <img id="siteLogo" src="/logo.svg" alt="Inbolsa"
+           class="h-8 md:h-9 w-auto transition-all duration-300" />
+      <span class="sr-only">Inbolsa</span>
+    </a>
 
-  /* Cuando se hace scroll, encoge un poco más */
-  .site-header.is-scrolled{
-    --header-h: 60px;
-    --logo-h:   40px;
-    box-shadow: 0 2px 8px rgba(15,23,42,.06);
-  }
-
-  .site-logo{
-    height: var(--logo-h) !important;
-    width: auto;
-    display: block;
-    line-height: 0;
-  }
-
-  /* Si tu SVG tiene “aire” arriba o abajo, ajusta 1–3px */
-  .site-logo.nudge{ margin-top:-1px; }
-</style>
-
-<header id="siteHeader"
-  class="site-header sticky top-0 z-40 bg-white/80 backdrop-blur border-b border-slate-200/70 transition-all duration-200">
-  <div class="mx-auto max-w-6xl px-4">
-    <div class="h-[var(--header-h)] flex items-center justify-between">
-      <!-- Logo compacto -->
-      <a href="/" class="inline-flex items-center shrink-0 leading-none" aria-label="Inbolsa">
-        <img src="/logo.svg" alt="Inbolsa" class="site-logo nudge" loading="eager" decoding="sync" />
-        <span class="sr-only">Inbolsa</span>
-      </a>
-
-      <!-- Navegación compacta -->
-      <nav class="hidden md:flex items-center gap-5 text-[15px]">
-        {links.map((l) => (
+    <nav class="hidden md:flex items-center gap-6 text-sm">
+      {links.map((l) => {
+        const active = isActive(l.href);
+        return (
           <a
             href={l.href}
-            aria-current={isActive(l.href) ? 'page' : undefined}
-            class={`hover:text-brand-700 transition-colors
-                     ${isActive(l.href) ? 'text-brand-700 font-medium' : 'text-slate-700'}`}
+            aria-current={active ? 'page' : undefined}
+            class={`${transparent
+                ? `relative pb-1 hover:opacity-90 ${active ? 'after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-0.5 after:bg-white/70' : ''}`
+                : `hover:text-brand-700 ${active ? 'text-brand-700 font-medium' : ''}`
+              }`}
           >
             {l.label}
           </a>
-        ))}
-        <a href="/contacto" class="rounded-xl bg-brand-600 text-white px-4 py-2 hover:bg-brand-700 transition">
-          Contáctanos
-        </a>
-      </nav>
-    </div>
+        );
+      })}
+      <a id="ctaHeader"
+        href="/contacto"
+        class={`${transparent
+          // CTA estilo contorno en modo transparente
+          ? 'rounded-xl border border-white/70 bg-white/10 hover:bg-white/20 text-white px-4 py-2 transition'
+          // CTA lleno en modo sólido
+          : 'rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 transition'
+        }`}
+      >
+        Contáctanos
+      </a>
+    </nav>
   </div>
-</header>
 
-<script>
-  // Añade/quita la clase para encoger el header al hacer scroll
-  const h = document.getElementById('siteHeader');
-  const onScroll = () => h?.classList.toggle('is-scrolled', window.scrollY > 8);
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
-</script>
+  {transparent && (
+    <script is:inline>
+      const header = document.getElementById('siteHeader');
+      const logo = document.getElementById('siteLogo');
+      const cta  = document.getElementById('ctaHeader');
+
+      function setSolid(s) {
+        if (!header) return;
+        if (s) {
+          header.classList.add('bg-white/85','backdrop-blur-md','text-slate-800','border-slate-200','shadow-sm');
+          header.classList.remove('bg-transparent','text-white','border-transparent');
+
+          if (logo) { logo.classList.remove('h-8','md:h-9'); logo.classList.add('h-7','md:h-8'); }
+
+          if (cta) {
+            cta.className =
+              'rounded-xl bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 transition';
+          }
+        } else {
+          header.classList.add('bg-transparent','text-white','border-transparent');
+          header.classList.remove('bg-white/85','backdrop-blur-md','text-slate-800','border-slate-200','shadow-sm');
+
+          if (logo) { logo.classList.remove('h-7','md:h-8'); logo.classList.add('h-8','md:h-9'); }
+
+          if (cta) {
+            cta.className =
+              'rounded-xl border border-white/70 bg-white/10 hover:bg-white/20 text-white px-4 py-2 transition';
+          }
+        }
+      }
+
+      const onScroll = () => setSolid(window.scrollY > 16);
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+    </script>
+  )}
+</header>

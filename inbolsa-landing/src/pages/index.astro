@@ -2,16 +2,27 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import HomeHero from '../components/HomeHero.astro';
 ---
 <Base title="Home — Inbolsa">
-  <Header />
+  <Header transparent={true} />
+  <HomeHero />
+
   <main>
-    <!-- Hero compacto -->
-    <section class="relative overflow-hidden">
-      <div class="absolute -top-40 -left-40 h-80 w-80 rounded-full bg-brand-300 blur-3xl opacity-40"></div>
-      <div class="mx-auto max-w-7xl px-4 py-14 grid md:grid-cols-2 items-center gap-8">
-        <div>
-          <h1 class="text-4xl font-semibold tracking-tight">Calidad superior en polipropileno</h1>
+
+    <!-- Separador “onda” del hero a la sección -->
+    <div class="-mt-8 block w-full overflow-hidden text-brand-50 [mask-image:linear-gradient(to_bottom,black,transparent_95%)]">
+      <svg viewBox="0 0 1440 80" class="h-16 w-full">
+        <path d="M0,64 C240,16 480,16 720,64 C960,112 1200,112 1440,64 L1440,160 L0,160 Z" fill="currentColor"></path>
+      </svg>
+    </div>
+
+    <!-- Intro -->
+    <section class="relative">
+      <div class="absolute -top-40 -left-40 h-80 w-80 rounded-full bg-brand-300 blur-3xl opacity-30"></div>
+      <div class="mx-auto grid max-w-7xl items-center gap-8 px-4 py-14 md:grid-cols-2">
+        <div class="reveal">
+          <h2 class="text-4xl font-semibold tracking-tight">Calidad superior en polipropileno</h2>
           <p class="mt-3 text-slate-600">
             Desde 1974, excelencia operativa y relaciones de largo plazo.
           </p>
@@ -20,7 +31,7 @@ import Footer from '../components/Footer.astro';
             <a href="/contacto" class="rounded-xl border border-slate-300 px-5 py-3 hover:border-brand-400 hover:text-brand-700 transition">Contacto</a>
           </div>
         </div>
-        <div class="rounded-3xl border border-slate-200 bg-gradient-to-br from-white to-brand-50 p-8">
+        <div class="reveal rounded-3xl border border-slate-200 bg-gradient-to-br from-white to-brand-50 p-8">
           <p class="text-sm text-slate-600">
             • Certificación OEA<br/>
             • Desarrollo junto al cliente<br/>
@@ -30,42 +41,98 @@ import Footer from '../components/Footer.astro';
       </div>
     </section>
 
-    <!-- Highlights muy resumidos -->
+    <!-- Highlights -->
     <section class="py-12">
-      <div class="mx-auto max-w-7xl px-4 grid md:grid-cols-3 gap-6">
-        <div class="rounded-2xl border border-slate-200 p-6">
+      <div class="mx-auto grid max-w-7xl gap-6 px-4 md:grid-cols-3">
+        <div class="reveal rounded-2xl border border-slate-200 p-6 transition hover:-translate-y-1 hover:shadow-md">
           <h3 class="font-semibold">Excelencia operativa</h3>
           <p class="mt-1 text-sm text-slate-600">Optimización de procesos y control de calidad.</p>
         </div>
-        <div class="rounded-2xl border border-slate-200 p-6">
+        <div class="reveal rounded-2xl border border-slate-200 p-6 transition hover:-translate-y-1 hover:shadow-md">
           <h3 class="font-semibold">Sostenibilidad</h3>
           <p class="mt-1 text-sm text-slate-600">Mejora continua y materiales reciclables.</p>
         </div>
-        <div class="rounded-2xl border border-slate-200 p-6">
+        <div class="reveal rounded-2xl border border-slate-200 p-6 transition hover:-translate-y-1 hover:shadow-md">
           <h3 class="font-semibold">Atención al cliente</h3>
           <p class="mt-1 text-sm text-slate-600">Relaciones de largo plazo y soporte cercano.</p>
         </div>
       </div>
     </section>
 
-    <!-- CTA corto -->
+    <!-- Banda con imagen + texto (estilo moderno) -->
+    <section class="relative overflow-hidden">
+      <div class="mx-auto grid max-w-7xl items-center gap-8 px-4 py-14 md:grid-cols-2">
+        <div class="reveal order-2 md:order-1">
+          <h3 class="text-2xl font-semibold">Compromiso con la calidad</h3>
+          <p class="mt-2 text-slate-600">
+            Nuestros procesos y materiales están orientados a la excelencia, con trazabilidad y controles continuos.
+          </p>
+          <ul class="mt-4 space-y-2 text-sm text-slate-700">
+            <li>• Ensayos y control de calidad en cada lote</li>
+            <li>• Abastecimiento responsable</li>
+            <li>• Mejora continua junto a clientes</li>
+          </ul>
+        </div>
+        <div class="reveal order-1 md:order-2">
+          <div class="relative aspect-[16/10] overflow-hidden rounded-3xl border border-slate-200">
+            <img
+              src="/img/landing1.jpg"
+              alt="Inbolsa producción"
+              class="h-full w-full object-cover transition duration-700 will-change-transform hover:scale-[1.03]"
+              loading="lazy"
+            />
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-tr from-brand-500/10"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
     <section class="py-8">
-      <div class="mx-auto max-w-5xl px-4 rounded-3xl border border-slate-200 p-8 bg-gradient-to-br from-white to-brand-50 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="reveal mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-gradient-to-br from-white to-brand-50 p-8 px-4 md:flex-row">
         <div>
           <h3 class="text-xl font-semibold">¿Listos para crear valor juntos?</h3>
           <p class="text-sm text-slate-600">Cuéntanos tu necesidad y te asesoramos.</p>
         </div>
-        <form class="flex w-full md:w-auto gap-3" onsubmit="event.preventDefault()">
+        <form class="flex w-full gap-3 md:w-auto" onsubmit="event.preventDefault()">
           <input class="rounded-xl border border-slate-300 px-4 py-3 outline-none focus:ring-2 focus:ring-brand-300"
                  type="text" placeholder="Tu nombre" required />
           <input class="rounded-xl border border-slate-300 px-4 py-3 outline-none focus:ring-2 focus:ring-brand-300"
                  type="email" placeholder="Tu email" required />
-          <button class="rounded-xl bg-brand-600 text-white px-6 py-3 hover:bg-brand-700 transition">
+          <button class="rounded-xl bg-brand-600 px-6 py-3 font-medium text-white transition hover:bg-brand-700">
             Enviar
           </button>
         </form>
       </div>
     </section>
+
+    <!-- Separador inferior -->
+    <div class="block w-full overflow-hidden text-brand-50">
+      <svg viewBox="0 0 1440 80" class="h-16 w-full rotate-180">
+        <path d="M0,64 C240,16 480,16 720,64 C960,112 1200,112 1440,64 L1440,160 L0,160 Z" fill="currentColor"></path>
+      </svg>
+    </div>
   </main>
+
   <Footer />
+
+  <!-- Animaciones de aparición -->
+  <script is:inline>
+    const els = document.querySelectorAll('.reveal');
+    els.forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(18px)';
+      el.style.transition = 'opacity .6s ease, transform .6s ease';
+    });
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          e.target.style.opacity = '1';
+          e.target.style.transform = 'translateY(0)';
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    els.forEach(el => io.observe(el));
+  </script>
 </Base>
