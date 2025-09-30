@@ -3,74 +3,81 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
-/* ===========================
-   IMÁGENES / CONTENIDO
-   =========================== */
-
+/* Slides del HERO (usar .jpg/.JPG según tu carpeta) */
 const HERO_SLIDES = [
   'public/img/landing10.jpg',
   'public/img/landing11.jpg',
   'public/img/landing14.jpg',
 ];
 
+/* Datos de los hitos */
 type Item = {
   year: string;
   title: string;
   body: string;
-  img: string;
-  imgCaption?: string;
+  imgs: string[];
+  captions?: string[];
 };
 
-const TIMELINE: Item[] = [
+const RAW_TIMELINE: Item[] = [
   {
     year: '1974',
     title: 'Fundado en 1974',
     body:
       'Desde 1974 INBOLSA Ltda. trabaja de forma continua, fabricando envases tejidos de polipropileno de alta calidad, resistencia y precios competitivos.',
-    img: 'public/img/landing16.jpg',
-    imgCaption: 'Inicios de la línea de producción (archivo histórico)',
+    imgs: ['public/img/landing16.jpg', 'public/img/landing20.jpg'],
+    captions: ['Inicios de la línea de producción (archivo histórico)', 'Producción inicial · archivo'],
   },
   {
     year: '1992',
     title: 'Actualización de infraestructura 1992',
     body:
       'En 1992 tomamos un paso adelante en tecnología y maquinaria, transformándonos en una compañía competitiva nacional e internacionalmente, incrementando nuestra capacidad y elevando nuestros estándares.',
-    img: 'public/img/landing19.JPG',
-    imgCaption: 'Modernización de equipos y procesos',
+    imgs: ['public/img/landing19.JPG', 'public/img/landing12.jpg'],
+    captions: ['Modernización de equipos y procesos', 'Estandarización y control de calidad'],
   },
   {
     year: '2016',
     title: 'Certificación OEA 2016',
     body:
       'Primera certificación de Operador Económico Autorizado (OEA), tras una auditoría que acredita el cumplimiento de requisitos y medidas de seguridad en la cadena logística internacional.',
-    img: 'public/img/landing12.jpg',
-    imgCaption: 'Cumplimiento y seguridad en toda la cadena',
+    imgs: ['public/img/landing12.jpg'],
+    captions: ['Cumplimiento y seguridad en toda la cadena'],
   },
   {
     year: '2017',
     title: 'Planta dedicada a Big Bag 2017',
     body:
       'Nuestra segunda planta en Alto Ochiay se dedica exclusivamente a la producción de Big Bag. Producimos cada componente en casa: cinta, eslingas y armado; un producto 100% boliviano.',
-    img: 'public/img/landing18.jpg',
-    imgCaption: 'Planta Big Bag · producción end-to-end',
+    imgs: ['public/img/landing18.jpg', 'public/img/landing21.jpg'],
+    captions: ['Planta Big Bag · producción end-to-end', 'Eslingas y armado en sitio'],
   },
   {
     year: '2024',
     title: 'Nueva planta moderna en Warnes 2024',
     body:
       'Nuestro paso más grande desde 1992: inauguramos una planta moderna en Warnes, Santa Cruz, impulsando la capacidad, la creación de empleo y nuevas relaciones con clientes.',
-    img: 'public/img/landing14.jpg',
-    imgCaption: 'Planta Warnes · capacidad y crecimiento',
+    imgs: ['public/img/landing14.jpg', 'public/img/landing13.jpg'],
+    captions: ['Planta Warnes · capacidad y crecimiento', 'Líneas modernas y mayor eficiencia'],
   },
   {
     year: '2025',
     title: 'Línea de Bolsas Block 2025',
     body:
       'Presentamos bolsas con fondo cuadrado (Block Bottom). Tecnología de punta con acabado fino y moderno, ideal para múltiples industrias. En cemento: más resistentes, durables y económicas.',
-    img: 'public/img/landing25.jpg',
-    imgCaption: 'Nueva línea Block Bottom',
+    imgs: ['public/img/landing25.jpg', 'public/img/landing24.JPG'],
+    captions: ['Nueva línea Block Bottom', 'Versatilidad y acabado superior'],
   },
 ];
+
+/* Id legible para anchor */
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+const TIMELINE = RAW_TIMELINE.map((it) => ({
+  ...it,
+  id: `${it.year}-${slug(it.title)}`,
+}));
+
+const FIRST = TIMELINE[0];
 ---
 
 <Base title="Historia — Inbolsa">
@@ -78,107 +85,101 @@ const TIMELINE: Item[] = [
 
   <main class="bg-white text-slate-800">
 
-    <!-- =========================
-         HERO con fondo rotativo
-         ========================= -->
-    <section
-      id="heroRot"
-      class="relative h-[58vh] min-h-[440px] w-full overflow-hidden isolate"
-      style={`background-image:url('${HERO_SLIDES[0]}'); background-size:cover; background-position:center;`}
-      aria-label="Historia Inbolsa"
-    >
-      <div class="absolute inset-0 bg-slate-900/55"></div>
+    <!-- HERO con crossfade (doble imagen) -->
+    <section id="heroRot" class="relative h-[58vh] min-h-[440px] w-full overflow-hidden isolate" aria-label="Historia Inbolsa">
+      <div class="absolute inset-0">
+        <img id="heroImgA" src={HERO_SLIDES[0]} alt="" class="absolute inset-0 w-full h-full object-cover opacity-100 transition-opacity duration-700 will-change-[opacity]" />
+        <img id="heroImgB" src={HERO_SLIDES[0]} alt="" class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-700 will-change-[opacity]" />
+        <div class="absolute inset-0 bg-slate-900/55"></div>
+      </div>
 
       <div class="relative z-10 mx-auto max-w-7xl px-4 h-full flex flex-col items-start justify-center text-white">
         <span class="text-sm md:text-base text-brand-200/90">Desde 1974</span>
-        <h1 class="mt-2 text-4xl md:text-6xl font-semibold tracking-tight drop-shadow">
-          Nuestra Historia
-        </h1>
+        <h1 class="mt-2 text-4xl md:text-6xl font-semibold tracking-tight drop-shadow">Nuestra Historia</h1>
         <p class="mt-3 max-w-3xl text-white/90">
           Tejiendo productos de alta calidad, con innovación, excelencia operativa y relaciones de largo plazo.
         </p>
         <div class="mt-6 flex gap-3">
-          <a href="/valores" class="rounded-xl bg-brand-600 px-5 py-3 text-white hover:bg-brand-700 transition">
-            Conócenos
-          </a>
-          <a href="/contacto" class="rounded-xl border border-white/30 px-5 py-3 hover:bg-white/10 transition">
-            Contáctanos
-          </a>
+          <a href="/valores" class="rounded-xl bg-brand-600 px-5 py-3 text-white hover:bg-brand-700 transition">Conócenos</a>
+          <a href="/contacto" class="rounded-xl border border-white/30 px-5 py-3 hover:bg-white/10 transition">Contáctanos</a>
         </div>
       </div>
     </section>
 
-    <!-- =========================
-         TIMELINE (solo sección)
-         ========================= -->
+    <!-- TIMELINE + preview enlazado -->
     <section class="py-14 md:py-18">
       <div class="mx-auto max-w-7xl px-4">
         <header class="mb-8 md:mb-12">
           <h2 class="text-2xl md:text-3xl font-semibold tracking-tight">Nuestra historia en hitos</h2>
         </header>
 
-        <div class="relative pl-6 md:pl-8">
-          <!-- línea vertical -->
-          <div class="absolute left-3 md:left-4 top-0 bottom-0 w-px bg-slate-200"></div>
+        <div class="grid md:grid-cols-12 gap-8 md:gap-10">
+          <!-- Lista -->
+          <div class="md:col-span-7 relative pl-6 md:pl-8">
+            <div class="absolute left-3 md:left-4 top-0 bottom-0 w-px bg-slate-200"></div>
 
-          <ul class="space-y-8 md:space-y-10">
-            {TIMELINE.map((it, idx) => (
-              <li
-                class="group relative"
-                data-tl-item
-              >
-                <!-- Nodo / marcador -->
-                <div class="absolute -left-[6px] md:-left-[7px] mt-2 h-3.5 w-3.5 rounded-full ring-4 ring-white bg-brand-600 shadow"></div>
-
-                <div
-                  class="rounded-2xl border border-slate-200/80 bg-white/95 shadow-sm hover:shadow-md transition p-5 md:p-6 pr-5 md:pr-64 relative overflow-visible"
+            <ul class="space-y-8 md:space-y-10">
+              {TIMELINE.map((it) => (
+                <li
+                  id={it.id}
+                  class="group relative"
+                  data-tl-item
+                  data-id={it.id}
+                  data-imgs={JSON.stringify(it.imgs)}
+                  data-caps={JSON.stringify(it.captions || [])}
                 >
-                  <div class="text-brand-700 font-medium">{it.year}</div>
-                  <h3 class="mt-1 text-xl md:text-2xl font-semibold tracking-tight">{it.title}</h3>
-                  <p class="mt-2 text-slate-700 leading-relaxed">{it.body}</p>
+                  <div class="absolute -left-[6px] md:-left-[7px] mt-2 h-3.5 w-3.5 rounded-full ring-4 ring-white bg-brand-600 shadow"></div>
 
-                  <!-- PREVIEW anclado a la derecha (visible en hover y en foco) -->
-                  <figure
-                    class="pointer-events-none md:pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-[260px] md:w-[420px] rounded-2xl overflow-hidden border border-slate-200 shadow-lg opacity-0 scale-95
-                           transition duration-300 ease-out
-                           group-hover:opacity-100 group-hover:scale-100
-                           group-focus-within:opacity-100 group-focus-within:scale-100
-                           hidden md:block"
-                    aria-hidden="true"
-                  >
-                    <img
-                      src={it.img}
-                      alt={it.imgCaption || it.title}
-                      class="h-[180px] md:h-[260px] w-full object-cover"
-                      loading="lazy"
-                    />
-                    {it.imgCaption && (
-                      <figcaption class="px-3 py-2 text-xs text-slate-600 bg-white/80 backdrop-blur">
-                        {it.imgCaption}
-                      </figcaption>
-                    )}
-                  </figure>
+                  <article class="rounded-2xl border border-slate-200/80 bg-white/95 shadow-sm hover:shadow-md transition p-5 md:p-6">
+                    <div class="text-brand-700 font-medium">{it.year}</div>
+                    <h3 class="mt-1 text-xl md:text-2xl font-semibold tracking-tight">{it.title}</h3>
+                    <p class="mt-2 text-slate-700 leading-relaxed">{it.body}</p>
 
-                  <!-- Botón para móviles: abre/cierra detalle con imagen -->
-                  <details class="mt-4 md:hidden rounded-xl border bg-white/90">
-                    <summary class="cursor-pointer select-none list-none px-4 py-3 text-sm font-medium flex items-center gap-2">
-                      <span class="i-lucide-image h-4 w-4"></span> Ver imagen y detalle
-                    </summary>
-                    <div class="p-3 pt-0">
-                      <figure class="overflow-hidden rounded-xl border shadow-sm">
-                        <img src={it.img} alt={it.imgCaption || it.title} class="w-full h-56 object-cover" loading="lazy" />
-                        {it.imgCaption && (
-                          <figcaption class="px-3 py-2 text-xs text-slate-600 bg-slate-50">
-                            {it.imgCaption}
-                          </figcaption>
-                        )}
-                      </figure>
-                    </div>
-                  </details>
+                    <!-- Móvil: imágenes dentro del item -->
+                    <details class="mt-4 md:hidden rounded-xl border bg-white/90">
+                      <summary class="cursor-pointer select-none list-none px-4 py-3 text-sm font-medium flex items-center gap-2">
+                        <span class="i-lucide-image h-4 w-4"></span> Ver imágenes
+                      </summary>
+                      <div class="p-3 pt-0 space-y-3">
+                        {it.imgs.map((src, k) => (
+                          <figure class="overflow-hidden rounded-xl border shadow-sm">
+                            <img src={src} alt={(it.captions?.[k] || it.title)} class="w-full h-56 object-cover" loading="lazy" />
+                            {(it.captions?.[k] || it.title) && (
+                              <figcaption class="px-3 py-2 text-xs text-slate-600 bg-slate-50">
+                                {it.captions?.[k] || it.title}
+                              </figcaption>
+                            )}
+                          </figure>
+                        ))}
+                      </div>
+                    </details>
+                  </article>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <!-- Panel sticky (desktop) con crossfade y LINK al hito -->
+          <aside class="md:col-span-5 hidden md:block">
+            <div class="sticky top-28">
+              <a id="tlLink" href={`#${FIRST.id}`} class="block rounded-3xl overflow-hidden border border-slate-200 shadow-xl group focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <div class="relative h-[340px] lg:h-[420px]">
+                  <img id="tlImgA" src={FIRST.imgs[0]} alt={(FIRST.captions?.[0] || FIRST.title)} class="absolute inset-0 w-full h-full object-cover opacity-100 transition-opacity duration-400 will-change-[opacity]" />
+                  <img id="tlImgB" src={FIRST.imgs[0]} alt={(FIRST.captions?.[0] || FIRST.title)} class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-400 will-change-[opacity]" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/15 to-transparent opacity-0 group-hover:opacity-100 transition"></div>
                 </div>
-              </li>
-            ))}
-          </ul>
+                <figcaption id="tlCap" class="px-4 py-3 text-xs text-slate-600 bg-white/85 backdrop-blur">
+                  {FIRST.captions?.[0] || FIRST.title}
+                </figcaption>
+              </a>
+
+              <!-- Controles aparecen sólo cuando hay >1 img -->
+              <div class="mt-2 flex items-center gap-2">
+                <button id="tlPrevPrev" class="hidden rounded-full bg-slate-900/70 text-white w-9 h-9 grid place-items-center hover:bg-slate-900 transition" aria-label="Anterior">‹</button>
+                <button id="tlPrevNext" class="hidden rounded-full bg-slate-900/70 text-white w-9 h-9 grid place-items-center hover:bg-slate-900 transition" aria-label="Siguiente">›</button>
+              </div>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
@@ -187,30 +188,145 @@ const TIMELINE: Item[] = [
 
   <Footer />
 
-  <!-- =========================
-       SCRIPTS (hero rotación)
-       ========================= -->
+  <!-- JSON para hero (evita ${} en el script) -->
+  <script id="heroSlidesData" type="application/json">
+    {JSON.stringify(HERO_SLIDES)}
+  </script>
+
   <script type="module" is:inline>
-    // Rotación suave del fondo del hero (sin bullets/controles)
-    const slides = JSON.parse(String.raw`{${HERO_SLIDES.map((s, i) => `"${i}":"${s}"`).join(',')}}`);
-    const hero = document.getElementById('heroRot');
-    if (hero) {
-      let idx = 0;
-      setInterval(() => {
-        idx = (idx + 1) % Object.keys(slides).length;
-        const url = slides[idx];
-        // cross-fade simple
-        hero.animate(
-          [{ opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }],
-          { duration: 600, easing: 'ease', fill: 'both' }
-        );
-        hero.style.backgroundImage = `url('${url}')`;
+    /* ---------- PRELOAD de todas las imágenes (hero + timeline) ---------- */
+    function preload(src) {
+      if (!src) return;
+      const img = new Image();
+      img.src = src;
+    }
+    // Hero
+    let heroSlides = [];
+    try { heroSlides = JSON.parse(document.getElementById('heroSlidesData')?.textContent || '[]'); } catch (e) { heroSlides = []; }
+    heroSlides.forEach(preload);
+    // Timeline (desde data attributes)
+    document.querySelectorAll('[data-tl-item]').forEach((el) => {
+      try {
+        const arr = JSON.parse(el.getAttribute('data-imgs') || '[]') || [];
+        arr.forEach(preload);
+      } catch (e) {}
+    });
+
+    /* ---------- HERO crossfade estable ---------- */
+    const hA = document.getElementById('heroImgA');
+    const hB = document.getElementById('heroImgB');
+    if (hA && hB && heroSlides.length > 1) {
+      let hi = 0, frontA = true;
+      setInterval(async () => {
+        hi = (hi + 1) % heroSlides.length;
+        const nextSrc = heroSlides[hi];
+        const hidden = frontA ? hB : hA;
+        const shown  = frontA ? hA : hB;
+        try { if (hidden.decode) { hidden.src = nextSrc; await hidden.decode(); } else { hidden.src = nextSrc; } }
+        catch { hidden.src = nextSrc; }
+        hidden.style.opacity = '0';
+        requestAnimationFrame(() => {
+          hidden.style.opacity = '1';
+          shown.style.opacity  = '0';
+        });
+        frontA = !frontA;
       }, 6000);
     }
 
-    // Accesibilidad: permitir foco con teclado en cada item para que muestre el preview (mismo efecto que :hover)
+    /* ---------- TIMELINE preview crossfade + link al hito ---------- */
+    const imgA = document.getElementById('tlImgA');
+    const imgB = document.getElementById('tlImgB');
+    const cap  = document.getElementById('tlCap');
+    const link = document.getElementById('tlLink');
+    const prevBtn = document.getElementById('tlPrevPrev');
+    const nextBtn = document.getElementById('tlPrevNext');
+
+    let currentImages = [];
+    let currentCaptions = [];
+    let currentIndex = 0;
+    let currentAnchor = '';
+    let frontIsA = true;
+
+    async function crossfadeTo(src, text) {
+      if (!imgA || !imgB) return;
+      const hidden = frontIsA ? imgB : imgA;
+      const shown  = frontIsA ? imgA : imgB;
+
+      try {
+        hidden.src = src;
+        if (hidden.decode) { await hidden.decode(); }
+      } catch (e) { /* ignore */ }
+
+      hidden.style.opacity = '0';
+      requestAnimationFrame(() => {
+        hidden.style.opacity = '1';
+        shown.style.opacity  = '0';
+      });
+      if (cap) cap.textContent = text || '';
+      frontIsA = !frontIsA;
+    }
+
+    function updateControls() {
+      const multiple = currentImages.length > 1;
+      if (prevBtn) prevBtn.style.display = multiple ? 'grid' : 'none';
+      if (nextBtn) nextBtn.style.display = multiple ? 'grid' : 'none';
+    }
+
+    function renderPreview() {
+      if (!currentImages.length) return;
+      const src  = currentImages[currentIndex] || currentImages[0];
+      const text = currentCaptions[currentIndex] || currentCaptions[0] || '';
+      crossfadeTo(src, text);
+      if (link && currentAnchor) { link.setAttribute('href', '#' + currentAnchor); }
+      updateControls();
+    }
+
+    function setFrom(el) {
+      try {
+        currentImages   = JSON.parse(el.getAttribute('data-imgs') || '[]') || [];
+        currentCaptions = JSON.parse(el.getAttribute('data-caps') || '[]') || [];
+      } catch (e) { currentImages = []; currentCaptions = []; }
+      currentAnchor = el.getAttribute('data-id') || '';
+      currentIndex = 0;
+      renderPreview();
+    }
+
+    // Inicial: primer item
+    const firstItem = document.querySelector('[data-tl-item]');
+    if (firstItem) setFrom(firstItem);
+
+    // Hover / Focus / Touch
     document.querySelectorAll('[data-tl-item]').forEach((el) => {
       el.setAttribute('tabindex', '0');
+      const activate = () => setFrom(el);
+      el.addEventListener('mouseenter', activate);
+      el.addEventListener('focus', activate);
+      el.addEventListener('touchstart', activate, { passive: true });
+    });
+
+    // Cambio al item mayormente visible
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && entry.intersectionRatio > 0.4) {
+            setFrom(entry.target);
+          }
+        });
+      },
+      { root: null, rootMargin: '0px 0px -30% 0px', threshold: [0, 0.4, 0.6, 1] }
+    );
+    document.querySelectorAll('[data-tl-item]').forEach((el) => io.observe(el));
+
+    // Controles de imagen (si hay varias)
+    prevBtn?.addEventListener('click', () => {
+      if (currentImages.length <= 1) return;
+      currentIndex = (currentIndex - 1 + currentImages.length) % currentImages.length;
+      renderPreview();
+    });
+    nextBtn?.addEventListener('click', () => {
+      if (currentImages.length <= 1) return;
+      currentIndex = (currentIndex + 1) % currentImages.length;
+      renderPreview();
     });
   </script>
 </Base>
