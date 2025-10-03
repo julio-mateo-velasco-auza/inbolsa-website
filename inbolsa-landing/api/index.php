@@ -1,26 +1,41 @@
 <?php
-// api/index.php
+declare(strict_types=1);
+
+require_once __DIR__ . '/middleware.php';
+require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/qr.php';
 
-$uri    = $_SERVER['REQUEST_URI'] ?? '/api';
-$path   = parse_url($uri, PHP_URL_PATH) ?: '/api';
+// --------- Arranque común ---------
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+$uri    = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?? '/';
 
-if ($path === '/api/health') { header('Content-Type: application/json'); echo json_encode(['ok'=>true]); exit; }
+// Health simple (útil para probar contenedor)
+if ($uri === '/api/health') {
+  header('Content-Type: application/json; charset=utf-8');
+  echo json_encode(['ok' => true, 'ts' => time()]);
+  exit;
+}
 
-if ($path === '/api/auth/login'  && in_array($method,['POST','OPTIONS'])) { route_auth_login();  exit; }
-if ($path === '/api/auth/logout' && in_array($method,['POST','OPTIONS'])) { route_auth_logout(); exit; }
-if ($path === '/api/auth/me'     && in_array($method,['GET','OPTIONS']))  { route_auth_me();     exit; }
+// --------- AUTH ---------
+if ($uri === '/api/auth/login'  && $method === 'POST') { route_auth_login();  exit; }
+if ($uri === '/api/auth/logout' && $method === 'POST') { route_auth_logout(); exit; }
+if ($uri === '/api/auth/me'     && $method === 'GET')  { route_auth_me();    exit; }
 
-if ($path === '/api/qr'          && in_array($method,['POST','OPTIONS'])) { route_qr_create();   exit; }
-if ($path === '/api/qr/validate' && in_array($method,['GET','OPTIONS']))  { route_qr_validate(); exit; }
-if ($path === '/api/qr/list'     && in_array($method,['GET','OPTIONS']))  { route_qr_list();     exit; }
-if ($path === '/api/qr/revoke'   && in_array($method,['POST','OPTIONS'])) { route_qr_revoke();   exit; }
+// --------- QR / ACCESS ---------
+if ($uri === '/api/qr/create'    && $method === 'POST') { route_qr_create();    exit; }   // admin
+if ($uri === '/api/qr/list'      && $method === 'GET')  { route_qr_list();      exit; }   // admin
+if ($uri === '/api/qr/revoke'    && $method === 'POST') { route_qr_revoke();    exit; }   // admin
+if ($uri === '/api/qr/validate'  && $method === 'GET')  { route_qr_validate();  exit; }   // público
+if ($uri === '/api/qr/open'      && $method === 'GET')  { route_qr_open();      exit; }   // público (set cookie y redirige a /)
+if ($uri === '/api/access/payload' && $method === 'GET'){ route_access_payload();exit; }   // requiere accessToken
 
-/* NUEVO: resolver datos de acceso por token (para la landing privada) */
-if ($path === '/api/access/payload' && in_array($method,['GET','OPTIONS'])) { route_access_payload(); exit; }
+// --------- CORS preflight genérico para /api/* ---------
+if (strpos($uri, '/api/') === 0 && $method === 'OPTIONS') {
+  cors_headers(); preflight_if_options();
+}
 
+// --------- 404 por defecto ---------
+header('Content-Type: application/json; charset=utf-8');
 http_response_code(404);
-header('Content-Type: application/json');
-echo json_encode(['error'=>'Not Found']);
+echo json_encode(['error' => 'Not Found', 'uri' => $uri]);

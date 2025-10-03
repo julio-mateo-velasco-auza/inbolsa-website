@@ -1,7 +1,9 @@
 ---
-const { title = 'Inbolsa · App' } = Astro.props;
+
+const { title = 'Inbolsa' } = Astro.props;
 import '../styles/tailwind.css';
-import ChatWidget from '../components/ChatWidget.astro';
+import SiteChat from '../components/SiteChat.astro';
+
 ---
 <html lang="es" class="h-full">
   <head>
@@ -14,8 +16,7 @@ import ChatWidget from '../components/ChatWidget.astro';
     <main class="min-h-dvh">
       <slot />
     </main>
-
-    <!-- Chat flotante en todas las páginas que usen este layout -->
-    <ChatWidget />
+    <SiteChat />   <!-- Chat en todas las páginas -->
+    
   </body>
 </html>

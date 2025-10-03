@@ -6,6 +6,21 @@ function random_code($len = 16) {
   return rtrim(strtr(base64_encode(random_bytes($len)), '+/', '-_'), '=');
 }
 
+/** ----------------------------------------------------------------
+ *  Emite un accessToken HMAC desde un code válido
+ * ----------------------------------------------------------------*/
+function qr_issue_token(string $code): string {
+  $cfg = require __DIR__ . '/config.php';
+  $ttl = (int)($cfg['access_ttl_seconds'] ?? 600);
+  $payload = [
+    'code' => $code,
+    'iat'  => time(),
+    'exp'  => time() + $ttl
+  ];
+  return hmac_sign($payload);
+}
+
+/** -------------------- Crear QR (ADMIN) -------------------- */
 function route_qr_create() {
   cors_headers();
   preflight_if_options();
@@ -37,10 +52,10 @@ function route_qr_create() {
 
   try {
     $stmt = $pdo->prepare(
-      'INSERT INTO qr_codes (code, type, payload, expires_at, usage_limit, created_by)
-       VALUES (?,?,?,?,?,?)'
+      'INSERT INTO qr_codes (code, type, payload, status, usage_count, usage_limit, expires_at, created_by)
+       VALUES (?, ?, ?, "active", 0, ?, ?, ?)'
     );
-    $stmt->execute([$code, $type, $payload, $expiresSql, $usageLimit, $_SESSION['admin_id'] ?? null]);
+    $stmt->execute([$code, $type, $payload, $usageLimit, $expiresSql, $_SESSION['admin_id'] ?? null]);
   } catch (PDOException $e) {
     json_response(['error' => 'DB', 'detail' => $e->getMessage()], 500);
   }
@@ -49,6 +64,7 @@ function route_qr_create() {
   json_response(['id' => $id, 'code' => $code, 'urlEjemplo' => '/?qr=' . $code], 201);
 }
 
+/** -------------------- Validar QR (JSON) -------------------- */
 function route_qr_validate() {
   cors_headers();
   preflight_if_options();
@@ -70,43 +86,29 @@ function route_qr_validate() {
     json_response(['valid' => false, 'reason' => 'Límite de uso superado']);
   }
 
+  // log + contador
   $ip = $_SERVER['REMOTE_ADDR'] ?? null;
   $ua = $_SERVER['HTTP_USER_AGENT'] ?? null;
   $pdo->prepare('INSERT INTO qr_access_log (qr_code_id, ip, user_agent) VALUES (?,?,?)')
       ->execute([(int)$qr['id'], $ip, $ua]);
-
   $pdo->prepare('UPDATE qr_codes SET usage_count = usage_count + 1 WHERE id = ?')
       ->execute([(int)$qr['id']]);
 
-  $cfg = require __DIR__ . '/config.php';
-  $payload = [
-    'code' => $code,
-    'iat'  => time(),
-    'exp'  => time() + (int)$cfg['access_ttl_seconds']
-  ];
-  $accessToken = hmac_sign($payload);
-
-  json_response(['valid' => true, 'accessToken' => $accessToken, 'ttlSeconds' => (int)$cfg['access_ttl_seconds']]);
+  $accessToken = qr_issue_token($code);
+  json_response(['valid' => true, 'accessToken' => $accessToken, 'ttlSeconds' => (int)(require __DIR__ . '/config.php')['access_ttl_seconds']]);
 }
 
+/** -------------------- Lista (ADMIN) -------------------- */
 function route_qr_list() {
   cors_headers();
   preflight_if_options();
   require_admin();
 
   $pdo = db_conn();
-  // Incluir "payload" para que el front pueda leer "label"
+  // Selección mínima para evitar errores si no existe created_at en tu tabla
   $rows = $pdo->query("
     SELECT
-      id,
-      code,
-      type,
-      payload,         -- <── ESTA ES LA CLAVE
-      status,
-      usage_count,
-      usage_limit,
-      expires_at,
-      created_at
+      id, code, type, payload, status, usage_count, usage_limit, expires_at
     FROM qr_codes
     ORDER BY id DESC
     LIMIT 50
@@ -115,7 +117,7 @@ function route_qr_list() {
   json_response(['items' => $rows]);
 }
 
-
+/** -------------------- Revocar (ADMIN) -------------------- */
 function route_qr_revoke() {
   cors_headers();
   preflight_if_options();
@@ -133,6 +135,7 @@ function route_qr_revoke() {
   json_response(['ok' => true]);
 }
 
+/** -------------------- Payload por token -------------------- */
 function route_access_payload() {
   cors_headers();
   preflight_if_options();
@@ -141,18 +144,18 @@ function route_access_payload() {
   $token = null;
   if (preg_match('/Bearer\s+(.+)/i', $auth, $m)) $token = trim($m[1]);
   if (!$token) $token = $_GET['accessToken'] ?? null;
-  if (!$token) json_response(['error' => 'Falta accessToken'], 400);
+  if (!$token) json_response(['ok'=>false,'error' => 'Falta accessToken'], 400);
 
   $tk = hmac_verify($token);
-  if (!$tk || empty($tk['code'])) json_response(['error' => 'Token inválido'], 401);
+  if (!$tk || empty($tk['code'])) json_response(['ok'=>false,'error' => 'Token inválido o expirado'], 401);
 
   $pdo = db_conn();
   $stmt = $pdo->prepare('SELECT code, status, expires_at, payload FROM qr_codes WHERE code = ? LIMIT 1');
   $stmt->execute([$tk['code']]);
   $qr = $stmt->fetch();
-  if (!$qr) json_response(['error' => 'No existe'], 404);
-  if ($qr['status'] !== 'active') json_response(['error' => 'Revocado'], 403);
-  if (!empty($qr['expires_at']) && strtotime($qr['expires_at']) < time()) json_response(['error' => 'Expirado'], 403);
+  if (!$qr) json_response(['ok'=>false,'error' => 'No existe'], 404);
+  if ($qr['status'] !== 'active') json_response(['ok'=>false,'error' => 'Revocado'], 403);
+  if (!empty($qr['expires_at']) && strtotime($qr['expires_at']) < time()) json_response(['ok'=>false,'error' => 'Expirado'], 403);
 
   $data = null;
   if (!empty($qr['payload'])) {
@@ -161,4 +164,54 @@ function route_access_payload() {
   }
 
   json_response(['ok' => true, 'code' => $qr['code'], 'data' => $data]);
+}
+
+/** -------------------- Abrir QR (redirige con token) -------------------- */
+function route_qr_open() {
+  // Redirige a “/” con ?token=... y deja cookies-pista para header/video
+  $code = isset($_GET['code']) ? (string)$_GET['code'] : '';
+  if (!$code) { http_response_code(400); echo 'Falta code'; return; }
+
+  $pdo = db_conn();
+  $stmt = $pdo->prepare('SELECT * FROM qr_codes WHERE code = ? LIMIT 1');
+  $stmt->execute([$code]);
+  $qr = $stmt->fetch();
+
+  if (!$qr || $qr['status'] !== 'active' ||
+      (!empty($qr['expires_at']) && strtotime($qr['expires_at']) < time()) ||
+      (!empty($qr['usage_limit']) && (int)$qr['usage_count'] >= (int)$qr['usage_limit'])) {
+    http_response_code(302);
+    header('Location: /?qr=invalid');
+    return;
+  }
+
+  // log + contador
+  $ip = $_SERVER['REMOTE_ADDR'] ?? null;
+  $ua = $_SERVER['HTTP_USER_AGENT'] ?? null;
+  $pdo->prepare('INSERT INTO qr_access_log (qr_code_id, ip, user_agent) VALUES (?,?,?)')
+      ->execute([(int)$qr['id'], $ip, $ua]);
+  $pdo->prepare('UPDATE qr_codes SET usage_count = usage_count + 1 WHERE id = ?')
+      ->execute([(int)$qr['id']]);
+
+  // Cookies de “pista” (no sensibles) para que el SSR muestre modo privado
+  $isHttps = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on';
+  setcookie('qrauth', '1', [
+    'expires'  => time() + 3600,
+    'path'     => '/',
+    'secure'   => $isHttps,
+    'httponly' => false,
+    'samesite' => 'Lax'
+  ]);
+  setcookie('priv_mode', '1', [
+    'expires'  => time() + 3600,
+    'path'     => '/',
+    'secure'   => $isHttps,
+    'httponly' => false,
+    'samesite' => 'Lax'
+  ]);
+
+  // Genera token y redirige a HOME con ?token=...
+  $accessToken = qr_issue_token($code);
+  header('Location: /?token=' . rawurlencode($accessToken), true, 302);
+  exit;
 }

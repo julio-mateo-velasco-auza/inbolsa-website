@@ -1,33 +1,44 @@
 ---
+const { isPrivate = false } = Astro.props as { isPrivate?: boolean };
 const now = new Date();
 const hour = now.getHours();
-const saludo =
-  hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches';
+const saludo = hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches';
 ---
 <section
   id="home-hero"
   class="relative h-[92svh] min-h-[560px] w-full overflow-hidden"
   aria-label="Hero Inbolsa"
 >
-  <!-- Fondo -->
-  <div
-    id="hero-bg"
-    class="absolute inset-0 will-change-transform"
-    style="
-      background-image:url('/img/landing1.jpg');
-      background-size:cover;
-      background-position:center;
-      transform: translateY(var(--parallax,0px));
-    "
-  ></div>
+  {isPrivate ? (
+    <div class="absolute inset-0">
+      <video
+        id="heroVideoPrivado"
+        class="w-full h-full object-cover"
+        src="/media/privado/institucional-privado.mp4"
+        autoplay
+        muted
+        loop
+        playsinline
+      ></video>
+    </div>
+  ) : (
+    <div
+      id="hero-bg"
+      class="absolute inset-0 will-change-transform"
+      style="
+        background-image:url('/img/landing1.jpg');
+        background-size:cover;
+        background-position:center;
+        transform: translateY(var(--parallax,0px));
+      "
+    ></div>
+  )}
 
-  <!-- Overlay degradado para legibilidad -->
   <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-black/25 to-black/20"></div>
 
-  <!-- Contenido -->
   <div class="relative z-10 mx-auto flex h-full max-w-7xl flex-col items-center justify-center px-4 text-center">
     <img
-      src="/logo.svg"
+      src="/logo.png"
       alt="Inbolsa"
       class="mb-6 h-28 w-auto sm:h-36 md:h-44 lg:h-52 drop-shadow-[0_8px_24px_rgba(0,0,0,.35)]"
       loading="eager"
@@ -47,41 +58,33 @@ const saludo =
       </a>
       <a
         href="/contacto"
-        class="rounded-xl border border-white/60 bg-white/10 px-5 py-3 font-medium text-white backdrop-blur-sm transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/30"
+        class="rounded-XL border border-white/60 bg-white/10 px-5 py-3 font-medium text-white backdrop-blur-sm transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/30"
       >
         Contáctanos
       </a>
     </div>
   </div>
 
-  <!-- Sombra top del header / acento de marca -->
-  <div class="pointer-events-none absolute top-0 h-1 w-full bg-gradient-to-r from-brand-500/70 via-brand-400/70 to-brand-500/70"></div>
 
-  <!-- Scroll cue -->
-  <button
-    id="scrollCue"
-    aria-label="Desplazar"
-    class="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full border border-white/60 bg-white/10 px-3 py-2 text-xs text-white/90 backdrop-blur-sm transition hover:bg-white/20"
-  >
-    Desplázate
-  </button>
+  {!isPrivate && (
+    <script is:inline>
+      const bg = document.getElementById('hero-bg');
+      const root = document.getElementById('home-hero');
+      const onScroll = () => {
+        if (!bg || !root) return;
+        const rect = root.getBoundingClientRect();
+        const scrolled = Math.max(0, -rect.top);
+        bg.style.setProperty('--parallax', (scrolled * 0.25).toFixed(1) + 'px');
+      };
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+    </script>
+  )}
 
   <script is:inline>
-    // Parallax suave
-    const bg = document.getElementById('hero-bg');
-    const root = document.getElementById('home-hero');
-    const onScroll = () => {
-      if (!bg || !root) return;
-      const rect = root.getBoundingClientRect();
-      const scrolled = Math.max(0, -rect.top);
-      bg.style.setProperty('--parallax', (scrolled * 0.25).toFixed(1) + 'px');
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-
-    // Scroll cue
     document.getElementById('scrollCue')?.addEventListener('click', () => {
-      const next = root.nextElementSibling;
+      const root = document.getElementById('home-hero');
+      const next = root?.nextElementSibling;
       if (next) next.scrollIntoView({ behavior: 'smooth' });
     });
   </script>

@@ -3,14 +3,12 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
-/* Slides del HERO (usar .jpg/.JPG según tu carpeta) */
 const HERO_SLIDES = [
   'public/img/landing10.jpg',
   'public/img/landing11.jpg',
   'public/img/landing14.jpg',
 ];
 
-/* Datos de los hitos */
 type Item = {
   year: string;
   title: string;
@@ -19,7 +17,7 @@ type Item = {
   captions?: string[];
 };
 
-const RAW_TIMELINE: Item[] = [
+const TIMELINE: Item[] = [
   {
     year: '1974',
     title: 'Fundado en 1974',
@@ -69,15 +67,6 @@ const RAW_TIMELINE: Item[] = [
     captions: ['Nueva línea Block Bottom', 'Versatilidad y acabado superior'],
   },
 ];
-
-/* Id legible para anchor */
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-const TIMELINE = RAW_TIMELINE.map((it) => ({
-  ...it,
-  id: `${it.year}-${slug(it.title)}`,
-}));
-
-const FIRST = TIMELINE[0];
 ---
 
 <Base title="Historia — Inbolsa">
@@ -85,28 +74,35 @@ const FIRST = TIMELINE[0];
 
   <main class="bg-white text-slate-800">
 
-    <!-- HERO con crossfade (doble imagen) -->
-    <section id="heroRot" class="relative h-[58vh] min-h-[440px] w-full overflow-hidden isolate" aria-label="Historia Inbolsa">
-      <div class="absolute inset-0">
-        <img id="heroImgA" src={HERO_SLIDES[0]} alt="" class="absolute inset-0 w-full h-full object-cover opacity-100 transition-opacity duration-700 will-change-[opacity]" />
-        <img id="heroImgB" src={HERO_SLIDES[0]} alt="" class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-700 will-change-[opacity]" />
-        <div class="absolute inset-0 bg-slate-900/55"></div>
-      </div>
+    <!-- HERO rotativo -->
+    <section
+      id="heroRot"
+      class="relative h-[58vh] min-h-[440px] w-full overflow-hidden isolate"
+      style={`background-image:url('${HERO_SLIDES[0]}'); background-size:cover; background-position:center;`}
+      aria-label="Historia Inbolsa"
+    >
+      <div class="absolute inset-0 bg-slate-900/55"></div>
 
       <div class="relative z-10 mx-auto max-w-7xl px-4 h-full flex flex-col items-start justify-center text-white">
         <span class="text-sm md:text-base text-brand-200/90">Desde 1974</span>
-        <h1 class="mt-2 text-4xl md:text-6xl font-semibold tracking-tight drop-shadow">Nuestra Historia</h1>
+        <h1 class="mt-2 text-4xl md:text-6xl font-semibold tracking-tight drop-shadow">
+          Nuestra Historia
+        </h1>
         <p class="mt-3 max-w-3xl text-white/90">
           Tejiendo productos de alta calidad, con innovación, excelencia operativa y relaciones de largo plazo.
         </p>
         <div class="mt-6 flex gap-3">
-          <a href="/valores" class="rounded-xl bg-brand-600 px-5 py-3 text-white hover:bg-brand-700 transition">Conócenos</a>
-          <a href="/contacto" class="rounded-xl border border-white/30 px-5 py-3 hover:bg-white/10 transition">Contáctanos</a>
+          <a href="/valores" class="rounded-xl bg-brand-600 px-5 py-3 text-white hover:bg-brand-700 transition">
+            Conócenos
+          </a>
+          <a href="/contacto" class="rounded-xl border border-white/30 px-5 py-3 hover:bg-white/10 transition">
+            Contáctanos
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- TIMELINE + preview enlazado -->
+    <!-- TIMELINE + preview -->
     <section class="py-14 md:py-18">
       <div class="mx-auto max-w-7xl px-4">
         <header class="mb-8 md:mb-12">
@@ -121,10 +117,8 @@ const FIRST = TIMELINE[0];
             <ul class="space-y-8 md:space-y-10">
               {TIMELINE.map((it) => (
                 <li
-                  id={it.id}
                   class="group relative"
                   data-tl-item
-                  data-id={it.id}
                   data-imgs={JSON.stringify(it.imgs)}
                   data-caps={JSON.stringify(it.captions || [])}
                 >
@@ -135,10 +129,10 @@ const FIRST = TIMELINE[0];
                     <h3 class="mt-1 text-xl md:text-2xl font-semibold tracking-tight">{it.title}</h3>
                     <p class="mt-2 text-slate-700 leading-relaxed">{it.body}</p>
 
-                    <!-- Móvil: imágenes dentro del item -->
+                    <!-- Móvil: imagen dentro del item -->
                     <details class="mt-4 md:hidden rounded-xl border bg-white/90">
                       <summary class="cursor-pointer select-none list-none px-4 py-3 text-sm font-medium flex items-center gap-2">
-                        <span class="i-lucide-image h-4 w-4"></span> Ver imágenes
+                        <span class="i-lucide-image h-4 w-4"></span> Ver imagen
                       </summary>
                       <div class="p-3 pt-0 space-y-3">
                         {it.imgs.map((src, k) => (
@@ -159,25 +153,30 @@ const FIRST = TIMELINE[0];
             </ul>
           </div>
 
-          <!-- Panel sticky (desktop) con crossfade y LINK al hito -->
+          <!-- Panel sticky (desktop) -->
           <aside class="md:col-span-5 hidden md:block">
             <div class="sticky top-28">
-              <a id="tlLink" href={`#${FIRST.id}`} class="block rounded-3xl overflow-hidden border border-slate-200 shadow-xl group focus:outline-none focus:ring-2 focus:ring-brand-500">
-                <div class="relative h-[340px] lg:h-[420px]">
-                  <img id="tlImgA" src={FIRST.imgs[0]} alt={(FIRST.captions?.[0] || FIRST.title)} class="absolute inset-0 w-full h-full object-cover opacity-100 transition-opacity duration-400 will-change-[opacity]" />
-                  <img id="tlImgB" src={FIRST.imgs[0]} alt={(FIRST.captions?.[0] || FIRST.title)} class="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-400 will-change-[opacity]" />
-                  <div class="absolute inset-0 bg-gradient-to-t from-black/15 to-transparent opacity-0 group-hover:opacity-100 transition"></div>
-                </div>
-                <figcaption id="tlCap" class="px-4 py-3 text-xs text-slate-600 bg-white/85 backdrop-blur">
-                  {FIRST.captions?.[0] || FIRST.title}
+              <figure class="relative group rounded-3xl overflow-hidden border border-slate-200 shadow-xl">
+                <img
+                  id="tlPrevImg"
+                  src={TIMELINE[0].imgs[0]}
+                  alt={(TIMELINE[0].captions?.[0] || TIMELINE[0].title)}
+                  class="w-full h-[340px] lg:h-[420px] object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                />
+                <button
+                  id="tlPrevPrev"
+                  class="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/35 text-white w-9 h-9 grid place-items-center opacity-0 group-hover:opacity-100 transition"
+                  aria-label="Anterior"
+                >‹</button>
+                <button
+                  id="tlPrevNext"
+                  class="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/35 text-white w-9 h-9 grid place-items-center opacity-0 group-hover:opacity-100 transition"
+                  aria-label="Siguiente"
+                >›</button>
+                <figcaption id="tlPrevCap" class="px-4 py-3 text-xs text-slate-600 bg-white/85 backdrop-blur">
+                  {TIMELINE[0].captions?.[0] || TIMELINE[0].title}
                 </figcaption>
-              </a>
-
-              <!-- Controles aparecen sólo cuando hay >1 img -->
-              <div class="mt-2 flex items-center gap-2">
-                <button id="tlPrevPrev" class="hidden rounded-full bg-slate-900/70 text-white w-9 h-9 grid place-items-center hover:bg-slate-900 transition" aria-label="Anterior">‹</button>
-                <button id="tlPrevNext" class="hidden rounded-full bg-slate-900/70 text-white w-9 h-9 grid place-items-center hover:bg-slate-900 transition" aria-label="Siguiente">›</button>
-              </div>
+              </figure>
             </div>
           </aside>
         </div>
@@ -188,105 +187,63 @@ const FIRST = TIMELINE[0];
 
   <Footer />
 
-  <!-- JSON para hero (evita ${} en el script) -->
+  <!-- Datos seguros para JS (evitamos ${} dentro del script) -->
   <script id="heroSlidesData" type="application/json">
     {JSON.stringify(HERO_SLIDES)}
   </script>
 
+  <!-- SCRIPT: sin interpolaciones -->
   <script type="module" is:inline>
-    /* ---------- PRELOAD de todas las imágenes (hero + timeline) ---------- */
-    function preload(src) {
-      if (!src) return;
-      const img = new Image();
-      img.src = src;
-    }
-    // Hero
+    // HERO rotation
+    const hero = document.getElementById('heroRot');
+    const heroDataEl = document.getElementById('heroSlidesData');
     let heroSlides = [];
-    try { heroSlides = JSON.parse(document.getElementById('heroSlidesData')?.textContent || '[]'); } catch (e) { heroSlides = []; }
-    heroSlides.forEach(preload);
-    // Timeline (desde data attributes)
-    document.querySelectorAll('[data-tl-item]').forEach((el) => {
-      try {
-        const arr = JSON.parse(el.getAttribute('data-imgs') || '[]') || [];
-        arr.forEach(preload);
-      } catch (e) {}
-    });
+    try {
+      heroSlides = JSON.parse(heroDataEl?.textContent || '[]');
+    } catch (e) { heroSlides = []; }
 
-    /* ---------- HERO crossfade estable ---------- */
-    const hA = document.getElementById('heroImgA');
-    const hB = document.getElementById('heroImgB');
-    if (hA && hB && heroSlides.length > 1) {
-      let hi = 0, frontA = true;
-      setInterval(async () => {
-        hi = (hi + 1) % heroSlides.length;
-        const nextSrc = heroSlides[hi];
-        const hidden = frontA ? hB : hA;
-        const shown  = frontA ? hA : hB;
-        try { if (hidden.decode) { hidden.src = nextSrc; await hidden.decode(); } else { hidden.src = nextSrc; } }
-        catch { hidden.src = nextSrc; }
-        hidden.style.opacity = '0';
-        requestAnimationFrame(() => {
-          hidden.style.opacity = '1';
-          shown.style.opacity  = '0';
-        });
-        frontA = !frontA;
+    if (hero && heroSlides.length) {
+      let i = 0;
+      setInterval(() => {
+        i = (i + 1) % heroSlides.length;
+        const url = heroSlides[i];
+        hero.animate([{ opacity: 1 }, { opacity: 0.25 }, { opacity: 1 }], { duration: 600, easing: 'ease', fill: 'both' });
+        // sin template literals para evitar confusiones con ASTRO
+        hero.style.backgroundImage = 'url(' + url + ')';
       }, 6000);
     }
 
-    /* ---------- TIMELINE preview crossfade + link al hito ---------- */
-    const imgA = document.getElementById('tlImgA');
-    const imgB = document.getElementById('tlImgB');
-    const cap  = document.getElementById('tlCap');
-    const link = document.getElementById('tlLink');
+    // Timeline preview sticky
+    const img = document.getElementById('tlPrevImg');
+    const cap = document.getElementById('tlPrevCap');
     const prevBtn = document.getElementById('tlPrevPrev');
     const nextBtn = document.getElementById('tlPrevNext');
 
     let currentImages = [];
     let currentCaptions = [];
     let currentIndex = 0;
-    let currentAnchor = '';
-    let frontIsA = true;
-
-    async function crossfadeTo(src, text) {
-      if (!imgA || !imgB) return;
-      const hidden = frontIsA ? imgB : imgA;
-      const shown  = frontIsA ? imgA : imgB;
-
-      try {
-        hidden.src = src;
-        if (hidden.decode) { await hidden.decode(); }
-      } catch (e) { /* ignore */ }
-
-      hidden.style.opacity = '0';
-      requestAnimationFrame(() => {
-        hidden.style.opacity = '1';
-        shown.style.opacity  = '0';
-      });
-      if (cap) cap.textContent = text || '';
-      frontIsA = !frontIsA;
-    }
-
-    function updateControls() {
-      const multiple = currentImages.length > 1;
-      if (prevBtn) prevBtn.style.display = multiple ? 'grid' : 'none';
-      if (nextBtn) nextBtn.style.display = multiple ? 'grid' : 'none';
-    }
 
     function renderPreview() {
-      if (!currentImages.length) return;
-      const src  = currentImages[currentIndex] || currentImages[0];
+      if (!img || !currentImages.length) return;
+      const src = currentImages[currentIndex] || currentImages[0];
       const text = currentCaptions[currentIndex] || currentCaptions[0] || '';
-      crossfadeTo(src, text);
-      if (link && currentAnchor) { link.setAttribute('href', '#' + currentAnchor); }
-      updateControls();
+      img.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 200, easing: 'ease-out', fill: 'both' });
+      img.setAttribute('src', src);
+      if (cap) cap.textContent = text;
+
+      const many = currentImages.length > 1;
+      if (prevBtn) prevBtn.style.display = many ? 'grid' : 'none';
+      if (nextBtn) nextBtn.style.display = many ? 'grid' : 'none';
     }
 
     function setFrom(el) {
       try {
-        currentImages   = JSON.parse(el.getAttribute('data-imgs') || '[]') || [];
+        currentImages = JSON.parse(el.getAttribute('data-imgs') || '[]') || [];
         currentCaptions = JSON.parse(el.getAttribute('data-caps') || '[]') || [];
-      } catch (e) { currentImages = []; currentCaptions = []; }
-      currentAnchor = el.getAttribute('data-id') || '';
+      } catch (e) {
+        currentImages = [];
+        currentCaptions = [];
+      }
       currentIndex = 0;
       renderPreview();
     }
@@ -295,7 +252,7 @@ const FIRST = TIMELINE[0];
     const firstItem = document.querySelector('[data-tl-item]');
     if (firstItem) setFrom(firstItem);
 
-    // Hover / Focus / Touch
+    // Eventos hover/focus/touch
     document.querySelectorAll('[data-tl-item]').forEach((el) => {
       el.setAttribute('tabindex', '0');
       const activate = () => setFrom(el);
@@ -304,20 +261,20 @@ const FIRST = TIMELINE[0];
       el.addEventListener('touchstart', activate, { passive: true });
     });
 
-    // Cambio al item mayormente visible
+    // IntersectionObserver para cambiar al item visible
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting && entry.intersectionRatio > 0.4) {
+          if (entry.isIntersecting && entry.intersectionRatio > 0.35) {
             setFrom(entry.target);
           }
         });
       },
-      { root: null, rootMargin: '0px 0px -30% 0px', threshold: [0, 0.4, 0.6, 1] }
+      { root: null, rootMargin: '0px 0px -30% 0px', threshold: [0, 0.35, 0.6, 1] }
     );
     document.querySelectorAll('[data-tl-item]').forEach((el) => io.observe(el));
 
-    // Controles de imagen (si hay varias)
+    // Navegación cuando hay 2 imágenes
     prevBtn?.addEventListener('click', () => {
       if (currentImages.length <= 1) return;
       currentIndex = (currentIndex - 1 + currentImages.length) % currentImages.length;

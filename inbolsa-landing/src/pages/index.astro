@@ -1,122 +1,26 @@
 ---
+export const prerender = false;
+
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import HomeHero from '../components/HomeHero.astro';
+
+// SSR: modo privado si vienen cookies de /api/qr/open
+const cookie = Astro.request.headers.get('cookie') || '';
+const isPrivate = /\bqrauth=/.test(cookie) || /\bpriv_mode=1\b/.test(cookie);
 ---
 <Base title="Home — Inbolsa">
-  <Header transparent={true} />
-  <HomeHero />
+  <Header transparent={true} isPrivate={isPrivate} />
+  <HomeHero isPrivate={isPrivate} />
 
   <main>
-
-    <!-- Separador “onda” del hero a la sección -->
-    <div class="-mt-8 block w-full overflow-hidden text-brand-50 [mask-image:linear-gradient(to_bottom,black,transparent_95%)]">
-      <svg viewBox="0 0 1440 80" class="h-16 w-full">
-        <path d="M0,64 C240,16 480,16 720,64 C960,112 1200,112 1440,64 L1440,160 L0,160 Z" fill="currentColor"></path>
-      </svg>
-    </div>
-
-    <!-- Intro -->
-    <section class="relative">
-      <div class="absolute -top-40 -left-40 h-80 w-80 rounded-full bg-brand-300 blur-3xl opacity-30"></div>
-      <div class="mx-auto grid max-w-7xl items-center gap-8 px-4 py-14 md:grid-cols-2">
-        <div class="reveal">
-          <h2 class="text-4xl font-semibold tracking-tight">Calidad superior en polipropileno</h2>
-          <p class="mt-3 text-slate-600">
-            Desde 1974, excelencia operativa y relaciones de largo plazo.
-          </p>
-          <div class="mt-6 flex gap-3">
-            <a href="/historia" class="rounded-xl bg-brand-600 text-white px-5 py-3 hover:bg-brand-700 transition">Ver más</a>
-            <a href="/contacto" class="rounded-xl border border-slate-300 px-5 py-3 hover:border-brand-400 hover:text-brand-700 transition">Contacto</a>
-          </div>
-        </div>
-        <div class="reveal rounded-3xl border border-slate-200 bg-gradient-to-br from-white to-brand-50 p-8">
-          <p class="text-sm text-slate-600">
-            • Certificación OEA<br/>
-            • Desarrollo junto al cliente<br/>
-            • Procesos eficientes y consistentes
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Highlights -->
-    <section class="py-12">
-      <div class="mx-auto grid max-w-7xl gap-6 px-4 md:grid-cols-3">
-        <div class="reveal rounded-2xl border border-slate-200 p-6 transition hover:-translate-y-1 hover:shadow-md">
-          <h3 class="font-semibold">Excelencia operativa</h3>
-          <p class="mt-1 text-sm text-slate-600">Optimización de procesos y control de calidad.</p>
-        </div>
-        <div class="reveal rounded-2xl border border-slate-200 p-6 transition hover:-translate-y-1 hover:shadow-md">
-          <h3 class="font-semibold">Sostenibilidad</h3>
-          <p class="mt-1 text-sm text-slate-600">Mejora continua y materiales reciclables.</p>
-        </div>
-        <div class="reveal rounded-2xl border border-slate-200 p-6 transition hover:-translate-y-1 hover:shadow-md">
-          <h3 class="font-semibold">Atención al cliente</h3>
-          <p class="mt-1 text-sm text-slate-600">Relaciones de largo plazo y soporte cercano.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Banda con imagen + texto (estilo moderno) -->
-    <section class="relative overflow-hidden">
-      <div class="mx-auto grid max-w-7xl items-center gap-8 px-4 py-14 md:grid-cols-2">
-        <div class="reveal order-2 md:order-1">
-          <h3 class="text-2xl font-semibold">Compromiso con la calidad</h3>
-          <p class="mt-2 text-slate-600">
-            Nuestros procesos y materiales están orientados a la excelencia, con trazabilidad y controles continuos.
-          </p>
-          <ul class="mt-4 space-y-2 text-sm text-slate-700">
-            <li>• Ensayos y control de calidad en cada lote</li>
-            <li>• Abastecimiento responsable</li>
-            <li>• Mejora continua junto a clientes</li>
-          </ul>
-        </div>
-        <div class="reveal order-1 md:order-2">
-          <div class="relative aspect-[16/10] overflow-hidden rounded-3xl border border-slate-200">
-            <img
-              src="/img/landing1.jpg"
-              alt="Inbolsa producción"
-              class="h-full w-full object-cover transition duration-700 will-change-transform hover:scale-[1.03]"
-              loading="lazy"
-            />
-            <div class="pointer-events-none absolute inset-0 bg-gradient-to-tr from-brand-500/10"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CTA -->
-    <section class="py-8">
-      <div class="reveal mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-gradient-to-br from-white to-brand-50 p-8 px-4 md:flex-row">
-        <div>
-          <h3 class="text-xl font-semibold">¿Listos para crear valor juntos?</h3>
-          <p class="text-sm text-slate-600">Cuéntanos tu necesidad y te asesoramos.</p>
-        </div>
-        <form class="flex w-full gap-3 md:w-auto" onsubmit="event.preventDefault()">
-          <input class="rounded-xl border border-slate-300 px-4 py-3 outline-none focus:ring-2 focus:ring-brand-300"
-                 type="text" placeholder="Tu nombre" required />
-          <input class="rounded-xl border border-slate-300 px-4 py-3 outline-none focus:ring-2 focus:ring-brand-300"
-                 type="email" placeholder="Tu email" required />
-          <button class="rounded-xl bg-brand-600 px-6 py-3 font-medium text-white transition hover:bg-brand-700">
-            Enviar
-          </button>
-        </form>
-      </div>
-    </section>
-
-    <!-- Separador inferior -->
-    <div class="block w-full overflow-hidden text-brand-50">
-      <svg viewBox="0 0 1440 80" class="h-16 w-full rotate-180">
-        <path d="M0,64 C240,16 480,16 720,64 C960,112 1200,112 1440,64 L1440,160 L0,160 Z" fill="currentColor"></path>
-      </svg>
-    </div>
+    <!-- …tu contenido de la home… -->
   </main>
 
   <Footer />
 
-  <!-- Animaciones de aparición -->
+  <!-- Aparición de secciones -->
   <script is:inline>
     const els = document.querySelectorAll('.reveal');
     els.forEach(el => {
@@ -134,5 +38,58 @@ import HomeHero from '../components/HomeHero.astro';
       });
     }, { threshold: 0.15 });
     els.forEach(el => io.observe(el));
+  </script>
+
+  <!-- Captura ?token=... al volver de /api/qr/open y lo guarda -->
+  <script is:inline>
+    (function(){
+      try {
+        const url = new URL(window.location.href);
+        const token = url.searchParams.get('token');
+        if (token) {
+          localStorage.setItem('inbolsa_access_token', token);
+          url.searchParams.delete('token');
+          history.replaceState({}, '', url.toString());
+        }
+      } catch {}
+    })();
+  </script>
+
+  <!-- NUEVO: valida token y oculta “Productos” si está revocado/expirado -->
+  <script is:inline>
+    (async function(){
+      const tokenKey = 'inbolsa_access_token';
+      const navProductos = document.querySelector('a[href="/productos"]');
+
+      function hideProductosLink(){
+        if (navProductos) navProductos.style.display = 'none';
+        // limpiar cookies de pista
+        document.cookie = 'qrauth=; Max-Age=0; path=/; samesite=Lax';
+        document.cookie = 'priv_mode=; Max-Age=0; path=/; samesite=Lax';
+      }
+      function showProductosLink(){ if (navProductos) navProductos.style.display = ''; }
+
+      const token = localStorage.getItem(tokenKey);
+      if (!token) { hideProductosLink(); return; }
+
+      try {
+        const r = await fetch('/api/access/payload?accessToken=' + encodeURIComponent(token), {
+          headers: { 'Authorization': 'Bearer ' + token },
+          credentials: 'include'
+        });
+        const j = await r.json().catch(()=> ({}));
+        if (!r.ok || !j || !j.ok) {
+          // token ya no sirve → limpiar todo
+          localStorage.removeItem(tokenKey);
+          hideProductosLink();
+          return;
+        }
+        // token válido → asegúrate de que se muestre
+        showProductosLink();
+      } catch {
+        // en caso de error de red, no mostramos el link para no exponerlo
+        hideProductosLink();
+      }
+    })();
   </script>
 </Base>
